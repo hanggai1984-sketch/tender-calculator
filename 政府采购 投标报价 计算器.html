@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>政府采购价格评审计算器</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Microsoft YaHei", sans-serif; background: #f0f2f5; padding: 24px 16px; }
+.card { background: #fff; border-radius: 16px; box-shadow: 0 2px 16px rgba(0,0,0,0.06); padding: 24px 28px; max-width: 560px; margin: 0 auto; }
+h1 { font-size: 18px; color: #222; margin-bottom: 16px; }
+.formula { background: #f8f9fa; border-left: 4px solid #3b82f6; padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #444; line-height: 1.8; margin-bottom: 16px; }
+.section-title { font-size: 11px; font-weight: 700; color: #aaa; text-transform: uppercase; letter-spacing: 1px; margin: 16px 0 8px; }
+.bid-section { background: #f8f8f8; border: 1.5px solid #e0e0e0; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+.bid-section h3 { font-size: 13px; font-weight: 600; color: #444; margin-bottom: 8px; }
+.bid-item { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.bid-item .mi { font-size: 12px; color: #aaa; width: 18px; flex-shrink: 0; }
+.bid-item input[type="number"] { flex: 1; min-width: 0; padding: 6px 8px; font-size: 14px; border: 1.5px solid #ccc; border-radius: 6px; font-family: inherit; color: #111; background: #fff; }
+.bid-item input[type="number"]:focus { border-color: #3b82f6; }
+.bid-item input[type="number"].m-low { border-color: #eab308; background: #fefce8; }
+.bid-item input[type="number"].m-min { border-color: #22c55e; background: #f0fdf4; }
+.bid-item input[type="number"].m-me { border-color: #3b82f6; background: #eff6ff; }
+.bid-item input[type="number"]:focus { border-color: #3b82f6; outline: none; }
+.bid-item .tag { font-size: 11px; color: #999; width: 32px; text-align: right; flex-shrink: 0; }
+.bid-item input[type="checkbox"] { cursor: pointer; }
+.bid-item label { font-size: 12px; color: #666; cursor: pointer; display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.bid-item .del-btn { color: #ccc; background: none; border: none; font-size: 14px; cursor: pointer; width: 24px; flex-shrink: 0; line-height: 1; }
+.bid-item .del-btn:hover { color: #ef4444; }
+.bid-item .me-btn { font-size: 11px; color: #3b82f6; background: none; border: 1px solid #93c5fd; border-radius: 4px; padding: 1px 6px; cursor: pointer; font-family: inherit; flex-shrink: 0; }
+.bid-item .me-btn.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+.add-btn { font-size: 12px; color: #3b82f6; background: none; border: 1.5px dashed #93c5fd; border-radius: 6px; padding: 5px 12px; cursor: pointer; font-family: inherit; }
+.add-btn:hover { background: #eff6ff; }
+.warning-box { background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
+.warning-box h4 { font-size: 13px; font-weight: 600; color: #9a3412; margin-bottom: 6px; }
+.warning-box li { font-size: 12px; color: #9a3412; line-height: 1.7; }
+.warning-box li.t-ok { color: #16a34a; }
+.warning-box li.t-bad { color: #ef4444; font-weight: 600; }
+.warning-box li.t-wait { color: #9a3412; }
+.row { display: flex; gap: 10px; margin-bottom: 10px; }
+.row .f { flex: 1; }
+.f { margin-bottom: 10px; }
+.f label { display: block; font-size: 12px; color: #666; margin-bottom: 4px; font-weight: 500; }
+.f input { width: 100%; padding: 8px 12px; font-size: 14px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-family: inherit; color: #111; }
+.f input:focus { border-color: #3b82f6; outline: none; }
+.ded-box { background: #f8f8f8; border: 1.5px solid #e8e8e8; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; }
+.ded-box .ded-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.ded-box .ded-head input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
+.ded-box .ded-head .dn { font-size: 13px; font-weight: 600; color: #333; }
+.ded-box .ded-head .tag { font-size: 10px; padding: 1px 7px; border-radius: 20px; color: #fff; }
+.tag-p { background: #7c3aed; }
+.tag-d { background: #0891b2; }
+.ded-body { display: none; padding-top: 6px; }
+.ded-body.open { display: block; }
+.ded-body input { font-size: 13px; padding: 6px 10px; }
+.ded-body p { font-size: 11px; color: #aaa; margin-top: 4px; }
+.calc-btn { width: 100%; padding: 12px; font-size: 15px; font-weight: 600; color: #fff; background: #3b82f6; border: none; border-radius: 10px; cursor: pointer; margin-bottom: 14px; text-align: center; }
+.calc-btn:hover { background: #2563eb; }
+.res { display: none; padding: 16px; border-radius: 12px; text-align: center; margin-top: 14px; }
+.res.show { display: block; }
+.res .sn { font-size: 44px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+.res .sl { font-size: 13px; color: #666; }
+.res.green { background: #dcfce7; color: #166534; }
+.res.yellow { background: #fef9c3; color: #854d0e; }
+.res.red { background: #fee2e2; color: #991b1b; }
+.breakdown { margin-top: 12px; border-top: 1px solid rgba(0,0,0,0.07); padding-top: 10px; font-size: 12px; line-height: 2; color: #555; text-align: left; }
+.breakdown div { display: flex; justify-content: space-between; }
+.breakdown .v { color: #222; font-weight: 500; }
+.breakdown .atag { background: #fef3c7; color: #92400e; padding: 0 4px; border-radius: 4px; font-size: 11px; }
+.note { font-size: 11px; color: #ccc; line-height: 1.6; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="card">
+<h1>政府采购价格评审计算器</h1>
+
+<div class="formula">
+<strong>公式：</strong>F1 = (评标基准价(折后) ÷ 投标报价(折后)) × 满分<br>
+<strong>基准价：</strong>满足招标文件要求且投标价格最低的投标报价
+</div>
+
+<div class="row">
+<div class="f" style="flex:1">
+<label>满分</label>
+<input type="number" id="maxScore" value="30" step="0.1">
+</div>
+<div class="f" style="flex:2">
+<label>最高限价（用于异常低价检测）</label>
+<input type="number" id="maxPrice" placeholder="填入最高限价" step="0.01">
+</div>
+</div>
+
+<div class="section-title">所有投标报价（少于3家无效）</div>
+<div class="bid-section">
+<h3>投标报价</h3>
+<div id="bidWrap"></div>
+<button class="add-btn" id="addBidBtn">+ 添加报价</button>
+</div>
+
+<div class="warning-box">
+<h4>⚠ 异常低价审查检测（财库〔2026〕2号）</h4>
+<li class="t-wait" id="wr1">① 需填入你的报价和所有投标后自动检测</li>
+<li class="t-wait" id="wr2">② 需至少2家报价后自动检测</li>
+<li class="t-wait" id="wr3">③ 需填入最高限价后自动检测</li>
+<li>④ 评审委员会专业判断（无法自动检测）</li>
+</div>
+
+<div class="section-title">价格扣除政策设置</div>
+
+<div class="ded-box">
+<div class="ded-head">
+<input type="checkbox" id="useSmall" checked onchange="toggleDed('small')">
+<span class="dn">小微企业价格扣除</span>
+<span class="tag tag-p">默认20%</span>
+</div>
+<div class="ded-body open" id="bodySmall">
+<div class="f" style="margin-bottom:4px"><label>扣除比例（%）</label><input type="number" id="smallPct" value="20" min="0" max="100" step="0.1"></div>
+<p>小微企业、监狱企业（视同小微）、残疾人福利性单位适用</p>
+</div>
+</div>
+
+<div class="ded-box">
+<div class="ded-head">
+<input type="checkbox" id="useDomestic" checked onchange="toggleDed('domestic')">
+<span class="dn">本国产品价格扣除</span>
+<span class="tag tag-d">默认20%</span>
+</div>
+<div class="ded-body open" id="bodyDomestic">
+<div class="f" style="margin-bottom:4px"><label>扣除比例（%）</label><input type="number" id="domesticPct" value="20" min="0" max="100" step="0.1"></div>
+<p>本国产品成本≥80%时对全部产品总报价给予扣除</p>
+</div>
+</div>
+
+<div class="section-title">评标基准价设置</div>
+<div class="bid-section">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+<input type="number" id="benchmark" placeholder="自动取最低报价，可手动修改" step="0.01" style="flex:1;min-width:0;padding:8px 12px;font-size:14px;border:1.5px solid #ccc;border-radius:6px;font-family:inherit;" oninput="benchHand=1;refresh()">
+</div>
+<p style="font-size:11px;color:#ccc;margin-top:4px;">最低报价绿色标记，自动填充；如需手动调整，直接修改即可</p>
+</div>
+
+<div class="res" id="resBox">
+<div class="sn" id="sn">0</div>
+<div class="sl" id="sl">分</div>
+<div class="breakdown" id="break"></div>
+</div>
+
+<p class="note">异常低价检测仅供参考，最终由评审委员会判断<br>低于3家供应商时投标无效</p>
+</div>
+
+<script>
+var benchHand = false;
+
+function toggleDed(t) {
+  var cb = document.getElementById(t === 'small' ? 'useSmall' : 'useDomestic');
+  var bd = document.getElementById(t === 'small' ? 'bodySmall' : 'bodyDomestic');
+  bd.className = 'ded-body' + (cb.checked ? ' open' : '');
+}
+
+function getBids() {
+  var out = [];
+  var wrap = document.getElementById('bidWrap');
+  var items = wrap.querySelectorAll('.bid-item');
+  for (var i = 0; i < items.length; i++) {
+    var inp = items[i].querySelector('input[type="number"]');
+    var v = parseFloat(inp.value);
+    var chbs = items[i].querySelectorAll('input[type="checkbox"]');
+    // 第一个checkbox是小微，第二个是本国
+    var small = chbs.length > 0 ? chbs[0].checked : false;
+    var dom = chbs.length > 1 ? chbs[1].checked : false;
+    var isMe = items[i].querySelector('.me-btn').classList.contains('active');
+    if (!isNaN(v) && v > 0) out.push({ v: v, inp: inp, small: small, dom: dom, isMe: isMe, idx: i });
+  }
+  return out;
+}
+
+function addBid() {
+  var wrap = document.getElementById('bidWrap');
+  var n = wrap.children.length;
+  var div = document.createElement('div');
+  div.className = 'bid-item';
+  div.innerHTML =
+    '<span class="mi">' + (n + 1) + '</span>' +
+    '<input type="number" step="0.01" min="0" placeholder="报价" style="flex:1;min-width:0;" oninput="refresh()">' +
+    '<label><input type="checkbox" onchange="refresh()"> 小微</label>' +
+    '<label><input type="checkbox" onchange="refresh()"> 本国</label>' +
+    '<button class="me-btn" onclick="setMe(this)">我的</button>' +
+    '<span class="tag" id="btag' + n + '">—</span>' +
+    '<button class="del-btn" onclick="delBid(this)">×</button>';
+  wrap.appendChild(div);
+  div.querySelector('input[type="number"]').focus();
+}
+
+function setMe(btn) {
+  var wrap = document.getElementById('bidWrap');
+  var items = wrap.querySelectorAll('.me-btn');
+  for (var i = 0; i < items.length; i++) items[i].classList.remove('active');
+  btn.classList.add('active');
+  refresh();
+}
+
+function delBid(btn) {
+  var wrap = document.getElementById('bidWrap');
+  if (wrap.children.length <= 3) return;
+  var row = btn.parentNode;
+  wrap.removeChild(row);
+  var items = wrap.querySelectorAll('.bid-item');
+  for (var i = 0; i < items.length; i++) {
+    items[i].querySelector('.mi').textContent = i + 1;
+  }
+  benchHand = false;
+  refresh();
+}
+
+function ded(price, pct) {
+  return price * (1 - (pct || 20) / 100);
+}
+
+function refresh() {
+  var bids = getBids();
+  var maxScore = parseFloat(document.getElementById('maxScore').value) || 30;
+  var maxPrice = parseFloat(document.getElementById('maxPrice').value) || 0;
+  var useS = document.getElementById('useSmall').checked;
+  var useD = document.getElementById('useDomestic').checked;
+  var smallPct = parseFloat(document.getElementById('smallPct').value) || 20;
+  var domPct = parseFloat(document.getElementById('domesticPct').value) || 20;
+
+  var vals = bids.map(function(b) { return b.v; }).sort(function(a, b) { return a - b; });
+  var min = vals[0] || null;
+  var second = vals[1] || null;
+  var avg = vals.length > 0 ? vals.reduce(function(a, b) { return a + b; }, 0) / vals.length : 0;
+
+  if (!benchHand && min !== null) {
+    document.getElementById('benchmark').value = min;
+  }
+
+  // 找我的报价
+  var myBid = null;
+  for (var i = 0; i < bids.length; i++) {
+    if (bids[i].isMe) { myBid = bids[i]; break; }
+  }
+
+  // 高亮
+  var wrap = document.getElementById('bidWrap');
+  var items = wrap.querySelectorAll('.bid-item');
+  for (var i = 0; i < items.length; i++) {
+    var inp = items[i].querySelector('input[type="number"]');
+    inp.style.borderColor = '';
+    inp.style.backgroundColor = '';
+    inp.className = '';
+    var tag = items[i].querySelector('.tag');
+    if (tag) { tag.textContent = '—'; tag.style.color = '#999'; }
+  }
+  for (var i = 0; i < bids.length; i++) {
+    if (bids[i].v === min) {
+      bids[i].inp.style.borderColor = '#22c55e';
+      bids[i].inp.style.backgroundColor = '#f0fdf4';
+      var tag = items[bids[i].idx].querySelector('.tag');
+      if (tag) { tag.textContent = '最低'; tag.style.color = '#16a34a'; }
+    }
+  }
+
+  // 异常低价
+  var myVal = myBid ? myBid.v : 0;
+  var wr1 = document.getElementById('wr1');
+  var wr2 = document.getElementById('wr2');
+  var wr3 = document.getElementById('wr3');
+
+  if (myVal > 0 && avg > 0) {
+    wr1.className = myVal < avg * 0.5 ? 't-bad' : 't-ok';
+    wr1.textContent = (myVal < avg * 0.5 ? '① 触发：' : '① 通过：') + myVal + (myVal < avg * 0.5 ? ' < 均值' + avg.toFixed(2) + '×50%=' + (avg * 0.5).toFixed(2) : ' ≥ 均值×50%（均值=' + avg.toFixed(2) + '）');
+  } else {
+    wr1.className = 't-wait';
+    wr1.textContent = '① 需标记"我的报价"后自动检测';
+  }
+
+  if (myVal > 0 && second !== null) {
+    wr2.className = myVal < second * 0.5 ? 't-bad' : 't-ok';
+    wr2.textContent = (myVal < second * 0.5 ? '② 触发：' : '② 通过：') + myVal + (myVal < second * 0.5 ? ' < 次低' + second + '×50%=' + (second * 0.5).toFixed(2) : ' ≥ 次低×50%（次低=' + second + '）');
+  } else {
+    wr2.className = 't-wait';
+    wr2.textContent = '② 需至少2家报价';
+  }
+
+  if (myVal > 0 && maxPrice > 0) {
+    wr3.className = myVal < maxPrice * 0.45 ? 't-bad' : 't-ok';
+    wr3.textContent = (myVal < maxPrice * 0.45 ? '③ 触发：' : '③ 通过：') + myVal + (myVal < maxPrice * 0.45 ? ' < 限价' + maxPrice + '×45%=' + (maxPrice * 0.45).toFixed(2) : ' ≥ 限价×45%（限价=' + maxPrice + '）');
+  } else {
+    wr3.className = 't-wait';
+    wr3.textContent = '③ 需填入最高限价';
+  }
+
+  // 计算
+  var bench = parseFloat(document.getElementById('benchmark').value) || 0;
+  var resBox = document.getElementById('resBox');
+
+  if (!myBid || !bench || bench <= 0) {
+    resBox.className = 'res';
+    return;
+  }
+
+  var bAdj = bench;
+  var yAdj = myBid.v;
+  if (useS) { bAdj = ded(bAdj, smallPct); yAdj = ded(yAdj, smallPct); }
+  if (useD) { bAdj = ded(bAdj, domPct); yAdj = ded(yAdj, domPct); }
+
+  // 如果基准价是自己，且勾了政策，也要折算
+  // 基准价的政策由最低报价那家决定
+  // 基准价只有最低那家勾了才折算；我的报价只有我的行勾了才折算
+
+  var minBid = null;
+  for (var i = 0; i < bids.length; i++) {
+    if (bids[i].v === min) { minBid = bids[i]; break; }
+  }
+
+  var bAdj = bench;
+  var yAdj = myBid.v;
+
+  // 基准价折算（只看最低那家是否勾了）
+  if (useS && minBid && minBid.small) bAdj = ded(bAdj, smallPct);
+  if (useD && minBid && minBid.dom) bAdj = ded(bAdj, domPct);
+
+  // 我的报价折算（只看我的行是否勾了）
+  if (useS && myBid.small) yAdj = ded(yAdj, smallPct);
+  if (useD && myBid.dom) yAdj = ded(yAdj, domPct);
+
+  var score = Math.min((bAdj / yAdj) * maxScore, maxScore);
+  score = Math.round(score * 100) / 100;
+
+  var cls = score >= maxScore * 0.9 ? 'green' : score >= maxScore * 0.6 ? 'yellow' : 'red';
+  var label = score >= maxScore * 0.9 ? '领先' : score >= maxScore * 0.6 ? '中等' : '偏低';
+
+  document.getElementById('sn').textContent = score;
+  document.getElementById('sl').textContent = '分 · ' + label;
+  resBox.className = 'res show ' + cls;
+
+  var yTags = [];
+  if (useS && myBid.small) yTags.push('小微');
+  if (useD && myBid.dom) yTags.push('本国');
+
+  var bd = document.getElementById('break');
+  bd.innerHTML =
+    '<div><span>基准价（原始）</span><span class="v">' + bench.toFixed(2) + '</span></div>' +
+    (bAdj < bench ? '<div><span>基准价（折后）</span><span class="v">' + bAdj.toFixed(2) + '</span></div>' : '') +
+    '<div><span>你的报价（原始）</span><span class="v">' + myBid.v.toFixed(2) + '</span></div>' +
+    (yAdj < myBid.v ? '<div><span>你的报价（折后）</span><span class="v">' + yAdj.toFixed(2) + '</span></div>' : '') +
+    (yTags.length ? '<div><span></span><span class="atag">' + yTags.join('+') + '</span></div>' : '');
+}
+
+document.getElementById('addBidBtn').addEventListener('click', addBid);
+
+for (var i = 0; i < 3; i++) addBid();
+</script>
+</body>
+</html>
